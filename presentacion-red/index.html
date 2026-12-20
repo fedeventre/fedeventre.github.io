@@ -803,7 +803,7 @@
               <path id="p-a-nvr" d="M 595 279 L 632 279" stroke="#a78bfa" stroke-width="3" fill="none" />
 
               <!-- Switch Core -> Sectors -->
-              <path id="p-a-most" d="M 435 310 L 185 418" stroke="#10b981" stroke-width="3" fill="none" />
+              <path id="p-a-most" d="M 435 310 L 109 418" stroke="#10b981" stroke-width="3" fill="none" />
               <path id="p-a-atras" d="M 500 310 L 478 418" stroke="#3b82f6" stroke-width="3" fill="none" />
               <path id="p-a-ofi" d="M 565 310 L 700 418" stroke="#f59e0b" stroke-width="3" fill="none" />
 
@@ -831,7 +831,7 @@
               <path id="p-b-nvr" d="M 565 170 L 632 170" stroke="#a78bfa" stroke-width="3" fill="none" />
 
               <!-- MikroTik -> Sectors Direct -->
-              <path id="p-b-most" d="M 460 202 L 185 418" stroke="#10b981" stroke-width="3" fill="none" />
+              <path id="p-b-most" d="M 460 202 L 109 418" stroke="#10b981" stroke-width="3" fill="none" />
               <path id="p-b-atras" d="M 500 202 L 478 418" stroke="#3b82f6" stroke-width="3" fill="none" />
               <path id="p-b-ofi" d="M 540 202 L 700 418" stroke="#f59e0b" stroke-width="3" fill="none" />
 
@@ -851,8 +851,9 @@
             </g>
 
             <!-- COMMON SECTOR CABLES -->
-            <path id="p-most-pcs" d="M 155 466 L 95 516" stroke="#10b981" stroke-width="2.5" fill="none" />
-            <path id="p-most-pos" d="M 215 466 L 265 516" stroke="#06b6d4" stroke-width="2.5" fill="none" />
+            <path id="p-most-pcs" d="M 102 466 L 102 508" stroke="#10b981" stroke-width="2.5" fill="none" />
+            <path id="p-most-pos" d="M 140 466 L 245 508" stroke="#06b6d4" stroke-width="2.5" fill="none" />
+            <path id="p-most-be9300" d="M 176 442 L 198 442" stroke="#f59e0b" stroke-width="2.5" fill="none" />
             <path id="p-atras-pcs" d="M 478 466 L 478 516" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="4 4" fill="none" />
             <path id="p-ofi-pc" d="M 695 466 L 675 516" stroke="#10b981" stroke-width="2.5" fill="none" />
             <path id="p-ofi-ap" d="M 745 446 L 850 446" stroke="#fbbf24" stroke-width="2.5" fill="none" />
@@ -899,23 +900,30 @@
 
             <!-- Switch Mostrador -->
             <g>
-              <rect x="115" y="418" width="140" height="48" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="2" />
-              <text x="185" y="439" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">Switch TL-SG3210</text>
-              <text x="185" y="455" text-anchor="middle" fill="#6ee7b7" font-size="9.5">Gestionable VLANs</text>
+              <rect x="42" y="418" width="134" height="48" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+              <text x="109" y="439" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Switch TL-SG3210</text>
+              <text x="109" y="455" text-anchor="middle" fill="#6ee7b7" font-size="9.2">Gestionable VLANs</text>
+            </g>
+
+            <!-- Router BE9300 (Modo AP detrás del switch) -->
+            <g>
+              <rect x="198" y="418" width="134" height="48" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2" />
+              <text x="265" y="439" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">📶 BE9300 (AP)</text>
+              <text x="265" y="455" text-anchor="middle" fill="#fde68a" font-size="9">Archer BE550 • 1 red</text>
             </g>
 
             <!-- 5 PCs Mostrador -->
             <g>
-              <rect x="38" y="508" width="128" height="48" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5" />
-              <text x="102" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">💻 5 PCs + Fiscal</text>
-              <text x="102" y="545" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Cableado (Interna)</text>
+              <rect x="38" y="508" width="134" height="48" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5" />
+              <text x="105" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">💻 5 PCs + Fiscal</text>
+              <text x="105" y="545" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Cableado (Interna)</text>
             </g>
 
             <!-- Posnets -->
             <g>
-              <rect x="195" y="508" width="134" height="48" rx="10" fill="#1e293b" stroke="#06b6d4" stroke-width="1.5" />
-              <text x="262" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">💳 Posnets + WiFi</text>
-              <text x="262" y="545" text-anchor="middle" fill="#67e8f9" font-size="9.5">Prioridad Máxima</text>
+              <rect x="195" y="508" width="136" height="48" rx="10" fill="#1e293b" stroke="#06b6d4" stroke-width="1.5" />
+              <text x="263" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">💳 Posnets</text>
+              <text x="263" y="545" text-anchor="middle" fill="#67e8f9" font-size="9.5">Prioridad Máxima</text>
             </g>
 
             <!-- AP Atras -->
@@ -1074,11 +1082,13 @@
             <line x1="580" y1="254" x2="780" y2="314" stroke="#f59e0b" stroke-width="2.5" />
 
             <!-- Mostrador -->
-            <rect x="35" y="314" width="280" height="114" rx="12" fill="#f8fafc" stroke="#10b981" stroke-width="2" />
-            <text x="175" y="338" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">Mostrador — TL-SG3210 (Existente)</text>
-            <text x="175" y="360" text-anchor="middle" fill="#334155" font-size="11">• 5 PCs + Impresora Fiscal (cableado)</text>
-            <text x="175" y="380" text-anchor="middle" fill="#334155" font-size="11">• Posnets cableados (Prioridad 1)</text>
-            <text x="175" y="400" text-anchor="middle" fill="#334155" font-size="11">• AP Frente conectado al Switch (no antes)</text>
+            <rect x="35" y="314" width="280" height="122" rx="12" fill="#f8fafc" stroke="#10b981" stroke-width="2" />
+            <text x="175" y="336" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">Mostrador — TL-SG3210 (Existente)</text>
+            <text x="175" y="357" text-anchor="middle" fill="#334155" font-size="11">• 5 PCs + Impresora Fiscal (cableado)</text>
+            <text x="175" y="376" text-anchor="middle" fill="#334155" font-size="11">• Posnets cableados (Prioridad 1)</text>
+            <rect x="52" y="388" width="246" height="36" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" />
+            <text x="175" y="404" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700">📶 Router BE9300 (Archer BE550 — Existente)</text>
+            <text x="175" y="418" text-anchor="middle" fill="#b45309" font-size="9.5">Conectado al Switch en Modo AP (1 red WiFi frente)</text>
 
             <!-- Atras -->
             <rect x="345" y="314" width="270" height="114" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2" />
@@ -1140,11 +1150,13 @@
             <line x1="610" y1="184" x2="785" y2="294" stroke="#f59e0b" stroke-width="2.5" />
 
             <!-- Mostrador -->
-            <rect x="35" y="294" width="280" height="118" rx="12" fill="#f8fafc" stroke="#10b981" stroke-width="2" />
-            <text x="175" y="318" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">Mostrador — TL-SG3210 (ether3)</text>
-            <text x="175" y="340" text-anchor="middle" fill="#334155" font-size="11">• 5 PCs + Impresora Fiscal</text>
-            <text x="175" y="360" text-anchor="middle" fill="#334155" font-size="11">• Posnets + AP del Frente</text>
-            <text x="175" y="382" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="600">Mismo chip interno que el Server (máx. velocidad)</text>
+            <rect x="35" y="294" width="280" height="128" rx="12" fill="#f8fafc" stroke="#10b981" stroke-width="2" />
+            <text x="175" y="316" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">Mostrador — TL-SG3210 (ether3)</text>
+            <text x="175" y="336" text-anchor="middle" fill="#334155" font-size="11">• 5 PCs + Impresora Fiscal + Posnets</text>
+            <text x="175" y="354" text-anchor="middle" fill="#047857" font-size="10" font-weight="600">Mismo chip interno que el Server (máx. velocidad)</text>
+            <rect x="52" y="366" width="246" height="44" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" />
+            <text x="175" y="384" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700">📶 Router BE9300 (Archer BE550 — Existente)</text>
+            <text x="175" y="400" text-anchor="middle" fill="#b45309" font-size="9.5">Cuelga del Switch en Modo AP (1 red WiFi frente)</text>
 
             <!-- Atras -->
             <rect x="345" y="294" width="270" height="118" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2" />
@@ -1510,6 +1522,18 @@
         { id: 'p-a-most', rev: true },
         { id: 'p-a-trunk', rev: true },
         { id: 'p-wan2', rev: true }
+      ],
+      be9300_to_wan1: [
+        { id: 'p-most-be9300', rev: true },
+        { id: 'p-a-most', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-wan1', rev: true }
+      ],
+      be9300_to_wan2: [
+        { id: 'p-most-be9300', rev: true },
+        { id: 'p-a-most', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-wan2', rev: true }
       ]
     };
 
@@ -1572,6 +1596,16 @@
       ],
       pos_to_wan2: [
         { id: 'p-most-pos', rev: true },
+        { id: 'p-b-most', rev: true },
+        { id: 'p-wan2', rev: true }
+      ],
+      be9300_to_wan1: [
+        { id: 'p-most-be9300', rev: true },
+        { id: 'p-b-most', rev: true },
+        { id: 'p-wan1', rev: true }
+      ],
+      be9300_to_wan2: [
+        { id: 'p-most-be9300', rev: true },
         { id: 'p-b-most', rev: true },
         { id: 'p-wan2', rev: true }
       ]
@@ -1654,6 +1688,7 @@
         if (tick % 2 === 0) spawnPacket('most_to_server', '#10b981', 0.015);
         if (tick % 3 === 0) spawnPacket('atras_to_server', '#3b82f6', 0.013);
         if (tick % 3 === 1) spawnPacket(wanRoute('tito_to_wan'), '#f59e0b', 0.012);
+        if (tick % 4 === 1) spawnPacket(wanRoute('be9300_to_wan'), '#fbbf24', 0.012);
         if (tick % 4 === 0) spawnPacket('ofi_to_nvr', '#a78bfa', 0.014);
         if (tick % 3 === 2) spawnPacket(wanRoute('pos_to_wan'), '#06b6d4', 0.017);
       } else if (currentScenario === 'mostrador') {
