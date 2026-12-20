@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Propuesta de Red del Negocio — MikroTik + TP-Link Omada</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --emerald: #10b981;
+      --emerald-bg: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-bg: #fffbeb;
+      --violet: #8b5cf6;
+      --violet-bg: #f5f3ff;
+      --rose: #ef4444;
+      --rose-bg: #fef2f2;
+      --cyan: #06b6d4;
+      --ml-yellow: #ffe600;
+      --ml-blue: #2d3277;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    /* HERO */
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #172554 100%);
+      color: #fff;
+      padding: 64px 24px 72px;
+    }
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 820px;
+      margin-bottom: 16px;
+    }
+    .hero p.lead {
+      color: #cbd5e1;
+      font-size: 1.1rem;
+      max-width: 720px;
+      margin-bottom: 36px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .kpi-icon {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+    .kpi-card h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .kpi-card p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    /* MAIN SECTIONS */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+    section {
+      margin-bottom: 64px;
+      scroll-margin-top: 80px;
+    }
+    .section-header {
+      margin-bottom: 24px;
+    }
+    .section-eyebrow {
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .section-header h2 {
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .section-header p {
+      color: var(--text-muted);
+      max-width: 760px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    /* SIMULATOR */
+    .sim-wrapper {
+      background: #0b1120;
+      border-radius: 18px;
+      padding: 22px;
+      color: #f8fafc;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid #1e293b;
+    }
+    .sim-arch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .sim-arch-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+    .sim-arch-pills {
+      display: inline-flex;
+      background: #131c31;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid #334155;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .arch-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .arch-btn:hover { color: #fff; }
+    .arch-btn.active {
+      background: #059669;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sim-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sim-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .sim-btn:hover { background: #334155; }
+    .sim-btn.active {
+      background: var(--primary);
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(37, 99, 235, 0.45);
+    }
+    .sim-btn.danger-toggle {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .sim-btn.danger-toggle.fail-active {
+      background: var(--rose);
+      border-color: #fecaca;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
+    }
+
+    .sim-stage {
+      width: 100%;
+      background: radial-gradient(circle at 50% 35%, #162238 0%, #0b1120 75%);
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      position: relative;
+    }
+    .sim-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .sim-info-bar {
+      margin-top: 16px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .sim-explain {
+      flex: 1 1 420px;
+      font-size: 0.93rem;
+      color: #e2e8f0;
+    }
+    .sim-explain strong { color: #fff; }
+    .sim-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* TABS FOR DIAGRAMS */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .diagram-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+      color: #1e3a8a;
+    }
+
+    /* EXISTING GEAR */
+    .gear-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .gear-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+    .badge-green { background: var(--emerald-bg); color: #047857; border: 1px solid #a7f3d0; }
+    .badge-amber { background: var(--amber-bg); color: #b45309; border: 1px solid #fde68a; }
+    .badge-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-violet { background: var(--violet-bg); color: #6d28d9; border: 1px solid #ddd6fe; }
+
+    .gear-card h3 { font-size: 1.05rem; }
+    .gear-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* OPTIONS COMPARISON */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+    .option-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .option-card.recommended {
+      border-color: var(--primary);
+    }
+    .option-ribbon {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+    }
+    .option-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+      padding-right: 110px;
+    }
+    .option-sub {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .pro-con-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .pro-con-list li {
+      font-size: 0.92rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .icon-pro { color: var(--emerald); font-weight: 800; }
+    .icon-con { color: var(--amber); font-weight: 800; }
+
+    .scale-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+      border: 1px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .scale-banner h3 {
+      color: #065f46;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scale-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .scale-step {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #d1fae5;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .scale-step strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    /* SHOPPING LIST / MERCADOLIBRE */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      padding: 15px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th {
+      background: var(--surface-alt);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    .price-est {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .ml-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ml-yellow);
+      color: var(--ml-blue);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid #e6cf00;
+      white-space: nowrap;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .ml-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(45, 50, 119, 0.18);
+    }
+    .total-bar {
+      margin-top: 14px;
+      padding: 16px 20px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.95rem;
+    }
+
+    /* VLAN EXPLAINER FOR PARTNER */
+    .vlan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .vlan-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .vlan-pill.v-interna { border-top-color: var(--emerald); }
+    .vlan-pill.v-cctv { border-top-color: var(--violet); }
+    .vlan-pill.v-guest { border-top-color: var(--amber); }
+    .vlan-pill.v-pos { border-top-color: var(--cyan); }
+    .vlan-pill h4 { font-size: 0.98rem; margin-bottom: 6px; }
+    .vlan-pill p { font-size: 0.85rem; color: var(--text-muted); }
+
+    footer {
+      text-align: center;
+      padding: 28px 24px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-align: center;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border-bottom: 1px solid #1e293b;
+    }
+    .mobile-scroll-hint.light {
+      color: #475569;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .nav-inner {
+        padding: 10px 14px;
+        gap: 10px;
+      }
+      .nav-links {
+        display: flex;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 10px;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-links a {
+        white-space: nowrap;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 6px 11px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+      }
+      header.hero { padding: 36px 16px 44px; }
+      .hero p.lead { font-size: 0.98rem; margin-bottom: 24px; }
+      main { padding: 24px 14px 56px; }
+      section { margin-bottom: 44px; scroll-margin-top: 96px; }
+      .sim-wrapper { padding: 14px; border-radius: 14px; }
+      .sim-arch-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .sim-arch-pills { display: flex; flex-direction: column; width: 100%; }
+      .arch-btn { width: 100%; text-align: center; padding: 10px 12px; font-size: 0.84rem; }
+      .sim-controls { flex-direction: column; align-items: stretch; }
+      .sim-btn-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .sim-btn { justify-content: center; padding: 10px 8px; font-size: 0.8rem; }
+      .sim-btn.danger-toggle { width: 100%; justify-content: center; padding: 11px; }
+      .sim-stage, .diagram-box {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sim-stage svg { min-width: 740px; }
+      .diagram-box { padding: 14px; }
+      .diagram-box svg { min-width: 720px; }
+      .mobile-scroll-hint { display: block; }
+      .tabs { display: flex; width: 100%; }
+      .tab-btn { flex: 1 1 100%; text-align: center; padding: 10px 12px; font-size: 0.84rem; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .option-card { padding: 20px; }
+      .option-card h3 { padding-right: 0; margin-top: 26px; }
+      .option-ribbon { top: 14px; left: 20px; right: auto; }
+      th, td { padding: 11px 10px; font-size: 0.84rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        Proyecto Red del Negocio
+      </div>
+      <div class="nav-links">
+        <a href="#simulador">Simulador en Vivo</a>
+        <a href="#redes">Cómo se dividen las Redes</a>
+        <a href="#diagramas">Diagramas</a>
+        <a href="#existentes">Equipos que ya tenemos</a>
+        <a href="#opciones">Opciones A vs B</a>
+        <a href="#compras">Lista de Compras (ML)</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">Propuesta de Infraestructura • MikroTik RB4011 + TP-Link Omada</div>
+      <h1>Una red más rápida, ordenada y segura para todo el negocio</h1>
+      <p class="lead">
+        El objetivo es organizar las conexiones del mostrador, el servidor, las cámaras y las oficinas
+        aprovechando los equipos que ya tenemos, evitando cortes de internet y protegiendo los datos del local.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">🌐</div>
+          <h3>Internet sin cortes</h3>
+          <p>Sumamos Starlink (300 Mb) + Proveedor Local (100 Mb). Si uno se cae, el otro toma el control automáticamente.</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🛡️</div>
+          <h3>Redes 100% aisladas</h3>
+          <p>La red de invitados y la Oficina de Tito salen a internet pero tienen bloqueo total hacia el Server y las Cámaras.</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">💳</div>
+          <h3>Prioridad para ventas</h3>
+          <p>Mostrador y Posnets siempre tienen carril preferencial. Nadie viendo videos en WiFi invitado puede trabar la caja.</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">♻️</div>
+          <h3>Reutilización inteligente</h3>
+          <p>Reutilizamos el MikroTik, el switch del mostrador y los APs actuales. Podemos arrancar con inversión mínima y escalar luego.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- SECTION 1: INTERACTIVE ANIMATED SIMULATOR -->
+    <section id="simulador">
+      <div class="section-header">
+        <div class="section-eyebrow">Demostración Interactiva</div>
+        <h2>Simulador en vivo: ¿Cómo viajan los datos en el negocio?</h2>
+        <p>
+          Hacé clic en cada escenario para ver cómo se comunican los equipos, cómo el router bloquea accesos no autorizados
+          y qué pasa si se corta Starlink en medio del horario comercial.
+        </p>
+      </div>
+
+      <div class="sim-wrapper">
+        <div class="sim-arch-bar">
+          <span class="sim-arch-label">Arquitectura a simular:</span>
+          <div class="sim-arch-pills" id="archButtons">
+            <button class="arch-btn active" data-arch="A">🏛️ Opción A: Con Switch Core PoE+</button>
+            <button class="arch-btn" data-arch="B">⚡ Opción B: Directo al RB4011 (Mínima Inversión)</button>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <div class="sim-btn-group" id="scenarioButtons">
+            <button class="sim-btn active" data-scenario="all">🟢 Todo funcionando</button>
+            <button class="sim-btn" data-scenario="mostrador">💻 Mostrador ↔ Server</button>
+            <button class="sim-btn" data-scenario="guest">🛡️ Aislamiento Tito / Invitados</button>
+            <button class="sim-btn" data-scenario="cctv">📹 Cámaras (NVRs)</button>
+            <button class="sim-btn" data-scenario="pos">💳 Posnets (Prioridad)</button>
+          </div>
+          <button class="sim-btn danger-toggle" id="failoverBtn">⚡ Simular corte de Starlink</button>
+        </div>
+
+        <div class="sim-stage">
+          <div class="mobile-scroll-hint">👆 Deslizá hacia los costados para recorrer el mapa completo</div>
+          <svg id="netSvg" viewBox="0 0 1000 590" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Background zone frames -->
+            <rect x="260" y="112" width="480" height="222" rx="14" fill="rgba(37,99,235,0.08)" stroke="#334155" stroke-dasharray="6 4" />
+            <text id="rackTitle" x="276" y="131" fill="#64748b" font-size="11" font-weight="700">RACK CENTRAL — OPCIÓN A (MIKROTIK + SWITCH CORE POE+)</text>
+
+            <rect x="24" y="380" width="320" height="190" rx="14" fill="rgba(16,185,129,0.06)" stroke="#1e3a3a" stroke-dasharray="5 4" />
+            <text x="40" y="400" fill="#10b981" font-size="11" font-weight="700">FRENTE — MOSTRADOR</text>
+
+            <rect x="364" y="380" width="230" height="190" rx="14" fill="rgba(59,130,246,0.06)" stroke="#1e293b" stroke-dasharray="5 4" />
+            <text x="380" y="400" fill="#60a5fa" font-size="11" font-weight="700">PARTE DE ATRÁS</text>
+
+            <rect x="614" y="380" width="362" height="190" rx="14" fill="rgba(245,158,11,0.06)" stroke="#3f2e18" stroke-dasharray="5 4" />
+            <text x="630" y="400" fill="#fbbf24" font-size="11" font-weight="700">OFICINA + OFICINA DE TITO</text>
+
+            <!-- COMMON WAN CABLES -->
+            <path id="p-wan1" d="M 345 72 L 455 138" stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            <path id="p-wan2" d="M 655 72 L 545 138" stroke="#818cf8" stroke-width="3.5" fill="none" stroke-linecap="round" />
+
+            <!-- OPTION A CABLES + SWITCH CORE + SERVER/NVRS AT CORE LEVEL -->
+            <g id="group-opt-a">
+              <!-- Trunk MikroTik <-> Switch Core -->
+              <path id="p-a-trunk" d="M 500 202 L 500 248" stroke="#60a5fa" stroke-width="4" fill="none" />
+              <text x="510" y="230" fill="#93c5fd" font-size="10" font-weight="700">1 Cable Trunk (VLANs)</text>
+
+              <!-- Switch Core -> Server & NVRs -->
+              <path id="p-a-server" d="M 405 279 L 368 279" stroke="#10b981" stroke-width="3" fill="none" />
+              <path id="p-a-nvr" d="M 595 279 L 632 279" stroke="#a78bfa" stroke-width="3" fill="none" />
+
+              <!-- Switch Core -> Sectors -->
+              <path id="p-a-most" d="M 435 310 L 185 418" stroke="#10b981" stroke-width="3" fill="none" />
+              <path id="p-a-atras" d="M 500 310 L 478 418" stroke="#3b82f6" stroke-width="3" fill="none" />
+              <path id="p-a-ofi" d="M 565 310 L 700 418" stroke="#f59e0b" stroke-width="3" fill="none" />
+
+              <!-- Switch Core Node -->
+              <rect x="405" y="248" width="190" height="62" rx="11" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2" />
+              <text x="500" y="272" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">🔀 Switch Core PoE+</text>
+              <text x="500" y="288" text-anchor="middle" fill="#7dd3fc" font-size="10.5">Omada TL-SG2218P (16p)</text>
+              <text x="500" y="302" text-anchor="middle" fill="#6ee7b7" font-size="9">Switching 1 Gbps + PoE+ central</text>
+
+              <!-- Server (A) -->
+              <rect x="280" y="247" width="88" height="64" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2" />
+              <text x="324" y="274" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">🗄️ Server</text>
+              <text x="324" y="292" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Red Interna</text>
+
+              <!-- NVRs (A) -->
+              <rect x="632" y="247" width="88" height="64" rx="10" fill="#3b0764" stroke="#a78bfa" stroke-width="2" />
+              <text x="676" y="274" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">📹 2 NVRs</text>
+              <text x="676" y="292" text-anchor="middle" fill="#ddd6fe" font-size="9.5">Cámaras</text>
+            </g>
+
+            <!-- OPTION B CABLES + SERVER/NVRS DIRECT TO MIKROTIK -->
+            <g id="group-opt-b" style="display:none;">
+              <!-- MikroTik -> Server & NVRs -->
+              <path id="p-b-server" d="M 435 170 L 368 170" stroke="#10b981" stroke-width="3" fill="none" />
+              <path id="p-b-nvr" d="M 565 170 L 632 170" stroke="#a78bfa" stroke-width="3" fill="none" />
+
+              <!-- MikroTik -> Sectors Direct -->
+              <path id="p-b-most" d="M 460 202 L 185 418" stroke="#10b981" stroke-width="3" fill="none" />
+              <path id="p-b-atras" d="M 500 202 L 478 418" stroke="#3b82f6" stroke-width="3" fill="none" />
+              <path id="p-b-ofi" d="M 540 202 L 700 418" stroke="#f59e0b" stroke-width="3" fill="none" />
+
+              <!-- Direct port hint badge -->
+              <rect x="385" y="256" width="230" height="32" rx="8" fill="rgba(15,23,42,0.85)" stroke="#334155" />
+              <text x="500" y="276" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">Sin Switch Core • Directo a ether3–ether8</text>
+
+              <!-- Server (B) -->
+              <rect x="280" y="138" width="88" height="64" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2" />
+              <text x="324" y="165" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">🗄️ Server</text>
+              <text x="324" y="183" text-anchor="middle" fill="#a7f3d0" font-size="9.5">ether4 (Interna)</text>
+
+              <!-- NVRs (B) -->
+              <rect x="632" y="138" width="88" height="64" rx="10" fill="#3b0764" stroke="#a78bfa" stroke-width="2" />
+              <text x="676" y="165" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">📹 2 NVRs</text>
+              <text x="676" y="183" text-anchor="middle" fill="#ddd6fe" font-size="9.5">ether6 y ether7</text>
+            </g>
+
+            <!-- COMMON SECTOR CABLES -->
+            <path id="p-most-pcs" d="M 155 466 L 95 516" stroke="#10b981" stroke-width="2.5" fill="none" />
+            <path id="p-most-pos" d="M 215 466 L 265 516" stroke="#06b6d4" stroke-width="2.5" fill="none" />
+            <path id="p-atras-pcs" d="M 478 466 L 478 516" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="4 4" fill="none" />
+            <path id="p-ofi-pc" d="M 695 466 L 675 516" stroke="#10b981" stroke-width="2.5" fill="none" />
+            <path id="p-ofi-ap" d="M 745 446 L 850 446" stroke="#fbbf24" stroke-width="2.5" fill="none" />
+            <path id="p-tito-wifi" d="M 885 466 L 885 516" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 4" fill="none" />
+
+            <!-- Blocked path indicator (hidden unless guest scenario) -->
+            <path id="p-blocked" d="M 435 170 L 368 170" stroke="#ef4444" stroke-width="4" stroke-dasharray="6 4" fill="none" opacity="0" />
+
+            <!-- COMMON NODES -->
+            <!-- Starlink -->
+            <g id="node-wan1">
+              <rect x="250" y="18" width="190" height="54" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <text x="345" y="42" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">🛰️ Starlink</text>
+              <text id="wan1-sub" x="345" y="60" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">~300 Mbps • ACTIVO</text>
+            </g>
+
+            <!-- ISP Local -->
+            <g id="node-wan2">
+              <rect x="560" y="18" width="190" height="54" rx="12" fill="#0f172a" stroke="#818cf8" stroke-width="2" />
+              <text x="655" y="42" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">📡 Proveedor Local</text>
+              <text id="wan2-sub" x="655" y="60" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="600">~100 Mbps • ACTIVO</text>
+            </g>
+
+            <!-- Failover Banner inside SVG -->
+            <g id="failoverBadge" opacity="0">
+              <rect x="355" y="81" width="290" height="24" rx="12" fill="#065f46" stroke="#34d399" />
+              <text x="500" y="97" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="700">✓ Respaldo automático activo — Sin cortes</text>
+            </g>
+
+            <!-- MikroTik RB4011 -->
+            <g>
+              <rect x="435" y="138" width="130" height="64" rx="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+              <text x="500" y="162" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">MikroTik RB4011</text>
+              <text x="500" y="178" text-anchor="middle" fill="#dbeafe" font-size="10.5">Router / Firewall</text>
+              <text x="500" y="193" text-anchor="middle" fill="#93c5fd" font-size="9.5">Dual-WAN • VLANs • QoS</text>
+            </g>
+
+            <!-- Firewall Block Shield (only visible in Guest scenario) -->
+            <g id="blockShield" opacity="0">
+              <rect x="372" y="148" width="90" height="44" rx="8" fill="#991b1b" stroke="#fca5a5" stroke-width="2" />
+              <text x="417" y="167" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">⛔ BLOQUEADO</text>
+              <text x="417" y="182" text-anchor="middle" fill="#fecaca" font-size="8.5">Firewall MikroTik</text>
+            </g>
+
+            <!-- Switch Mostrador -->
+            <g>
+              <rect x="115" y="418" width="140" height="48" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+              <text x="185" y="439" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">Switch TL-SG3210</text>
+              <text x="185" y="455" text-anchor="middle" fill="#6ee7b7" font-size="9.5">Gestionable VLANs</text>
+            </g>
+
+            <!-- 5 PCs Mostrador -->
+            <g>
+              <rect x="38" y="508" width="128" height="48" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5" />
+              <text x="102" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">💻 5 PCs + Fiscal</text>
+              <text x="102" y="545" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Cableado (Interna)</text>
+            </g>
+
+            <!-- Posnets -->
+            <g>
+              <rect x="195" y="508" width="134" height="48" rx="10" fill="#1e293b" stroke="#06b6d4" stroke-width="1.5" />
+              <text x="262" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">💳 Posnets + WiFi</text>
+              <text x="262" y="545" text-anchor="middle" fill="#67e8f9" font-size="9.5">Prioridad Máxima</text>
+            </g>
+
+            <!-- AP Atras -->
+            <g>
+              <rect x="408" y="418" width="140" height="48" rx="10" fill="#0f172a" stroke="#3b82f6" stroke-width="2" />
+              <text x="478" y="439" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">📶 AP AX5400</text>
+              <text x="478" y="455" text-anchor="middle" fill="#93c5fd" font-size="9.5">WiFi Atrás</text>
+            </g>
+
+            <!-- PCs Atras -->
+            <g>
+              <rect x="402" y="508" width="152" height="48" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5" />
+              <text x="478" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">🖥️ Máquinas Atrás</text>
+              <text x="478" y="545" text-anchor="middle" fill="#bfdbfe" font-size="9.5">Server + Cámaras + Net</text>
+            </g>
+
+            <!-- Switch Oficina -->
+            <g>
+              <rect x="635" y="418" width="128" height="48" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+              <text x="699" y="439" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">Switch Oficina</text>
+              <text x="699" y="455" text-anchor="middle" fill="#6ee7b7" font-size="9.5">TL-SG2008P (PoE+)</text>
+            </g>
+
+            <!-- PC Oficina -->
+            <g>
+              <rect x="632" y="508" width="126" height="48" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="1.5" />
+              <text x="695" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">💼 PC + Notebook</text>
+              <text x="695" y="545" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Acceso Total (Oficina)</text>
+            </g>
+
+            <!-- AP Oficinas -->
+            <g>
+              <rect x="815" y="418" width="140" height="48" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="2" />
+              <text x="885" y="439" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">📶 AP Omada</text>
+              <text x="885" y="455" text-anchor="middle" fill="#fde68a" font-size="9.5">WiFi Interno + Guest</text>
+            </g>
+
+            <!-- Oficina Tito -->
+            <g>
+              <rect x="808" y="508" width="154" height="48" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="1.8" />
+              <text x="885" y="529" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">👤 Oficina de Tito</text>
+              <text x="885" y="545" text-anchor="middle" fill="#fcd34d" font-size="9.5">Solo Internet (Aislada)</text>
+            </g>
+
+            <!-- Dynamic animated packets container -->
+            <g id="packetsLayer"></g>
+          </svg>
+        </div>
+
+        <div class="sim-info-bar">
+          <div class="sim-explain" id="simExplain">
+            <strong>Modo Normal:</strong> Todos los sectores operan en simultáneo. El MikroTik reparte el tráfico de Internet 3:1 entre Starlink y el proveedor local, manteniendo cada red separada.
+          </div>
+          <div class="sim-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Red Interna / Server</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span>Internet (Dual-WAN)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>Cámaras (NVRs)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Invitados / Tito</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#06b6d4"></span>Posnets (Prio 1)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SIMPLE EXPLANATION OF VLANS -->
+    <section id="redes">
+      <div class="section-header">
+        <div class="section-eyebrow">Seguridad sin complicar cables</div>
+        <h2>¿Qué son las VLANs y cómo ordenan el negocio?</h2>
+        <p>
+          En lugar de tirar 4 cables distintos por todo el local, usamos <strong>redes virtuales (VLANs)</strong>:
+          por el mismo cable físico viajan "carriles separados" e invisibles entre sí, controlados por el MikroTik.
+        </p>
+      </div>
+
+      <div class="vlan-grid">
+        <div class="vlan-pill v-interna">
+          <h4>🟢 Red Interna (Operación)</h4>
+          <p>Server, 5 PCs del mostrador, impresoras fiscales, máquinas de atrás y Oficina. Acceso total al sistema y a las cámaras.</p>
+        </div>
+        <div class="vlan-pill v-cctv">
+          <h4>🟣 Red Cámaras (NVRs)</h4>
+          <p>Los 2 NVRs con sus cámaras. Se pueden ver desde el negocio y la app del celular, pero están aislados para que nunca puedan afectar al Server.</p>
+        </div>
+        <div class="vlan-pill v-guest">
+          <h4>🟠 Red Invitados / Oficina Tito</h4>
+          <p>Solo salida a Internet con velocidad controlada. Bloqueo total hacia el Server, PCs, impresoras y cámaras.</p>
+        </div>
+        <div class="vlan-pill v-pos">
+          <h4>🔵 Red Posnets (Cobros)</h4>
+          <p>Terminales de pago con máxima prioridad de internet y aisladas del resto de las PCs para mayor seguridad.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: DISTRIBUTION DIAGRAMS -->
+    <section id="diagramas">
+      <div class="section-header">
+        <div class="section-eyebrow">Planos de Conexión</div>
+        <h2>Diagramas de Distribución (2 Alternativas)</h2>
+        <p>
+          Cambiá entre las dos pestañas para comparar cómo se cablea el Rack Central en cada alternativa.
+          En ambas corregimos el cuello de botella actual del mostrador.
+        </p>
+      </div>
+
+      <div class="tabs" id="diagramTabs">
+        <button class="tab-btn active" data-tab="diag-a">Opción A: Con Switch Core PoE+ (Prolija y Escalable)</button>
+        <button class="tab-btn" data-tab="diag-b">Opción B: Mínima Inversión (Puertos del RB4011)</button>
+      </div>
+
+      <!-- Diagram A -->
+      <div class="tab-panel active" id="diag-a">
+        <div class="diagram-box">
+          <div class="mobile-scroll-hint light">👆 Deslizá hacia los costados para ver el diagrama completo</div>
+          <svg viewBox="0 0 960 450" xmlns="http://www.w3.org/2000/svg">
+            <!-- WANs -->
+            <rect x="270" y="16" width="180" height="48" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="360" y="38" text-anchor="middle" fill="#0c4a6e" font-size="12.5" font-weight="700">Starlink (~300 Mbps)</text>
+            <text x="360" y="54" text-anchor="middle" fill="#0369a1" font-size="10.5">Puerto 1 (WAN 1)</text>
+
+            <rect x="510" y="16" width="180" height="48" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" />
+            <text x="600" y="38" text-anchor="middle" fill="#312e81" font-size="12.5" font-weight="700">ISP Local (~100 Mbps)</text>
+            <text x="600" y="54" text-anchor="middle" fill="#4338ca" font-size="10.5">Puerto 2 (WAN 2)</text>
+
+            <line x1="360" y1="64" x2="455" y2="104" stroke="#0284c7" stroke-width="2.5" />
+            <line x1="600" y1="64" x2="505" y2="104" stroke="#4f46e5" stroke-width="2.5" />
+
+            <!-- MikroTik -->
+            <rect x="375" y="104" width="210" height="54" rx="10" fill="#1d4ed8" />
+            <text x="480" y="128" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">MikroTik RB4011 (Existente)</text>
+            <text x="480" y="146" text-anchor="middle" fill="#bfdbfe" font-size="10.5">Balanceo • Firewall • VLANs • QoS</text>
+
+            <line x1="480" y1="158" x2="480" y2="198" stroke="#1d4ed8" stroke-width="3.5" />
+            <text x="558" y="182" fill="#1d4ed8" font-size="10.5" font-weight="700">1 cable Trunk (todas las VLANs)</text>
+
+            <!-- Switch Core -->
+            <rect x="320" y="198" width="320" height="56" rx="10" fill="#0f172a" stroke="#3b82f6" stroke-width="2" />
+            <text x="480" y="222" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Switch Core PoE+ Omada (Nuevo)</text>
+            <text x="480" y="241" text-anchor="middle" fill="#93c5fd" font-size="10.5">TL-SG2218P (16 puertos PoE+ + 2 SFP) en Rack</text>
+
+            <!-- Server & NVRs on sides of Switch Core -->
+            <line x1="320" y1="226" x2="215" y2="226" stroke="#10b981" stroke-width="2.5" />
+            <rect x="45" y="198" width="170" height="56" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
+            <text x="130" y="222" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">Server Principal</text>
+            <text x="130" y="240" text-anchor="middle" fill="#047857" font-size="10.5">Red Interna (1 Gbps directo)</text>
+
+            <line x1="640" y1="226" x2="745" y2="226" stroke="#8b5cf6" stroke-width="2.5" />
+            <rect x="745" y="198" width="170" height="56" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2" />
+            <text x="830" y="222" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="700">NVR 1 + NVR 2</text>
+            <text x="830" y="240" text-anchor="middle" fill="#6d28d9" font-size="10.5">Red Cámaras (aislada)</text>
+
+            <!-- Downlinks from Switch Core -->
+            <line x1="380" y1="254" x2="175" y2="314" stroke="#10b981" stroke-width="2.5" />
+            <line x1="480" y1="254" x2="480" y2="314" stroke="#2563eb" stroke-width="2.5" />
+            <line x1="580" y1="254" x2="780" y2="314" stroke="#f59e0b" stroke-width="2.5" />
+
+            <!-- Mostrador -->
+            <rect x="35" y="314" width="280" height="114" rx="12" fill="#f8fafc" stroke="#10b981" stroke-width="2" />
+            <text x="175" y="338" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">Mostrador — TL-SG3210 (Existente)</text>
+            <text x="175" y="360" text-anchor="middle" fill="#334155" font-size="11">• 5 PCs + Impresora Fiscal (cableado)</text>
+            <text x="175" y="380" text-anchor="middle" fill="#334155" font-size="11">• Posnets cableados (Prioridad 1)</text>
+            <text x="175" y="400" text-anchor="middle" fill="#334155" font-size="11">• AP Frente conectado al Switch (no antes)</text>
+
+            <!-- Atras -->
+            <rect x="345" y="314" width="270" height="114" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2" />
+            <text x="480" y="338" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="700">Atrás — AP AX5400 (Existente)</text>
+            <text x="480" y="362" text-anchor="middle" fill="#334155" font-size="11">• Alimentado por PoE+ desde el Rack</text>
+            <text x="480" y="382" text-anchor="middle" fill="#334155" font-size="11">• Máquinas de atrás → Server + NVRs</text>
+            <text x="480" y="402" text-anchor="middle" fill="#334155" font-size="11">• WiFi Invitados separado</text>
+
+            <!-- Oficina + Tito -->
+            <rect x="645" y="314" width="280" height="114" rx="12" fill="#f8fafc" stroke="#f59e0b" stroke-width="2" />
+            <text x="785" y="338" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="700">Oficina + Oficina de Tito</text>
+            <text x="785" y="360" text-anchor="middle" fill="#334155" font-size="11">• Switch TL-SG2008P → PC + Notebook</text>
+            <text x="785" y="380" text-anchor="middle" fill="#334155" font-size="11">• 1 AP Omada emite WiFi Interno (Oficina)</text>
+            <text x="785" y="400" text-anchor="middle" fill="#b45309" font-size="11" font-weight="600">• + WiFi Guest aislado (Oficina Tito)</text>
+          </svg>
+          <div class="diagram-note">
+            <strong>Mejora clave en el Mostrador:</strong> Antes el cable iba del MikroTik al router WiFi del frente y recién después al switch. Ahora el switch <strong>TL-SG3210</strong> va directo al Rack Central, eliminando cuellos de botella y permitiendo separar redes con total estabilidad.
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagram B -->
+      <div class="tab-panel" id="diag-b">
+        <div class="diagram-box">
+          <div class="mobile-scroll-hint light">👆 Deslizá hacia los costados para ver el diagrama completo</div>
+          <svg viewBox="0 0 960 440" xmlns="http://www.w3.org/2000/svg">
+            <!-- WANs -->
+            <rect x="270" y="16" width="180" height="48" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="360" y="38" text-anchor="middle" fill="#0c4a6e" font-size="12.5" font-weight="700">Starlink (~300 Mbps)</text>
+            <text x="360" y="54" text-anchor="middle" fill="#0369a1" font-size="10.5">ether1 (WAN 1)</text>
+
+            <rect x="510" y="16" width="180" height="48" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" />
+            <text x="600" y="38" text-anchor="middle" fill="#312e81" font-size="12.5" font-weight="700">ISP Local (~100 Mbps)</text>
+            <text x="600" y="54" text-anchor="middle" fill="#4338ca" font-size="10.5">ether2 (WAN 2)</text>
+
+            <line x1="360" y1="64" x2="455" y2="112" stroke="#0284c7" stroke-width="2.5" />
+            <line x1="600" y1="64" x2="505" y2="112" stroke="#4f46e5" stroke-width="2.5" />
+
+            <!-- MikroTik Direct -->
+            <rect x="260" y="112" width="440" height="72" rx="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+            <text x="480" y="138" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">MikroTik RB4011 (10 Puertos Gigabit — Existente)</text>
+            <text x="480" y="158" text-anchor="middle" fill="#dbeafe" font-size="11">Hace todo: Balanceo + Firewall + VLANs + Conexión directa de todos los sectores</text>
+            <text x="480" y="174" text-anchor="middle" fill="#93c5fd" font-size="10">ether3: Mostrador • ether4: Server • ether5: Oficina • ether6-7: NVRs • ether8: Atrás</text>
+
+            <!-- Server & NVRs direct -->
+            <line x1="260" y1="148" x2="195" y2="148" stroke="#10b981" stroke-width="2.5" />
+            <rect x="30" y="118" width="165" height="60" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
+            <text x="112" y="144" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">Server Principal</text>
+            <text x="112" y="162" text-anchor="middle" fill="#047857" font-size="10.5">Directo a ether4</text>
+
+            <line x1="700" y1="148" x2="765" y2="148" stroke="#8b5cf6" stroke-width="2.5" />
+            <rect x="765" y="118" width="165" height="60" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2" />
+            <text x="847" y="144" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="700">NVR 1 + NVR 2</text>
+            <text x="847" y="162" text-anchor="middle" fill="#6d28d9" font-size="10.5">Directo a ether6 y ether7</text>
+
+            <!-- Downlinks direct from MikroTik -->
+            <line x1="350" y1="184" x2="175" y2="294" stroke="#10b981" stroke-width="2.5" />
+            <line x1="480" y1="184" x2="480" y2="294" stroke="#2563eb" stroke-width="2.5" />
+            <line x1="610" y1="184" x2="785" y2="294" stroke="#f59e0b" stroke-width="2.5" />
+
+            <!-- Mostrador -->
+            <rect x="35" y="294" width="280" height="118" rx="12" fill="#f8fafc" stroke="#10b981" stroke-width="2" />
+            <text x="175" y="318" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="700">Mostrador — TL-SG3210 (ether3)</text>
+            <text x="175" y="340" text-anchor="middle" fill="#334155" font-size="11">• 5 PCs + Impresora Fiscal</text>
+            <text x="175" y="360" text-anchor="middle" fill="#334155" font-size="11">• Posnets + AP del Frente</text>
+            <text x="175" y="382" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="600">Mismo chip interno que el Server (máx. velocidad)</text>
+
+            <!-- Atras -->
+            <rect x="345" y="294" width="270" height="118" rx="12" fill="#f8fafc" stroke="#2563eb" stroke-width="2" />
+            <text x="480" y="318" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="700">Atrás — AP AX5400 (ether8)</text>
+            <text x="480" y="342" text-anchor="middle" fill="#334155" font-size="11">• Se alimenta con su fuente/inyector</text>
+            <text x="480" y="362" text-anchor="middle" fill="#334155" font-size="11">• Máquinas de atrás → Server + NVRs</text>
+            <text x="480" y="382" text-anchor="middle" fill="#334155" font-size="11">• WiFi Invitados separado</text>
+
+            <!-- Oficina + Tito -->
+            <rect x="645" y="294" width="280" height="118" rx="12" fill="#f8fafc" stroke="#f59e0b" stroke-width="2" />
+            <text x="785" y="318" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="700">Oficina + Tito (ether5)</text>
+            <text x="785" y="340" text-anchor="middle" fill="#334155" font-size="11">• Switch TL-SG2008P (PoE+ incluido)</text>
+            <text x="785" y="360" text-anchor="middle" fill="#334155" font-size="11">• PC + Notebook cableados (Interna)</text>
+            <text x="785" y="380" text-anchor="middle" fill="#b45309" font-size="11" font-weight="600">• 1 AP Omada: WiFi Interno + Guest Tito</text>
+          </svg>
+          <div class="diagram-note">
+            <strong>¿Cómo ahorra inversión esta opción?</strong> Aprovecha que el MikroTik RB4011 ya trae <strong>10 puertos Gigabit</strong>. Usamos 2 para los proveedores de internet y 6 para conectar todo el negocio directamente, evitando comprar el switch grande del rack hoy.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: EXISTING EQUIPMENT -->
+    <section id="existentes">
+      <div class="section-header">
+        <div class="section-eyebrow">Aprovechamiento de activos</div>
+        <h2>Equipos que ya tenemos y reutilizamos</h2>
+        <p>No tiramos inversión: la arquitectura se diseña alrededor del hardware profesional que ya está comprado.</p>
+      </div>
+
+      <div class="gear-grid">
+        <div class="gear-card">
+          <span class="badge badge-green">100% Reutilizado</span>
+          <h3>MikroTik RB4011iGS+RM</h3>
+          <p>Es el cerebro de la red. Tiene potencia de sobra (4 núcleos, 10 puertos Gigabit) para balancear Starlink + ISP local, aislar las VLANs y controlar prioridades de velocidad.</p>
+        </div>
+        <div class="gear-card">
+          <span class="badge badge-green">100% Reutilizado</span>
+          <h3>Switch TP-Link TL-SG3210</h3>
+          <p>Ya es un switch empresarial Omada gestionable con soporte para VLANs. Queda en el <strong>Mostrador</strong> conectando las 5 PCs, la impresora fiscal, posnets y el WiFi del frente.</p>
+        </div>
+        <div class="gear-card">
+          <span class="badge badge-green">100% Reutilizado</span>
+          <h3>AP AX5400 (Parte de Atrás)</h3>
+          <p>Cubre el sector trasero para que las máquinas de atrás accedan al Server y a las cámaras, manteniendo también señal de WiFi en esa zona.</p>
+        </div>
+        <div class="gear-card">
+          <span class="badge badge-amber">Reutilizable (1 sola red)</span>
+          <h3>TP-Link Archer BE550 (BE9300)</h3>
+          <p>Al ser línea hogareña, no permite separar 2 VLANs distintas en simultáneo. Se puede reutilizar dedicado a <strong>una sola red</strong> (ej. solo Guest) o reemplazar en el frente por un AP Omada.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: OPTIONS COMPARISON & SCALABILITY -->
+    <section id="opciones">
+      <div class="section-header">
+        <div class="section-eyebrow">Toma de Decisión</div>
+        <h2>Comparativa: Opción A vs. Opción B</h2>
+        <p>Ambas opciones ofrecen exactamente la misma seguridad, aislamiento y respaldo de internet. La diferencia está en la inversión inicial y el nivel de prolijidad en el rack.</p>
+      </div>
+
+      <div class="compare-grid">
+        <!-- Option A -->
+        <div class="option-card recommended">
+          <span class="option-ribbon">Más Escalable</span>
+          <h3>Opción A — Con Switch Core PoE+</h3>
+          <p class="option-sub">Centraliza todo en un switch empresarial PoE+ dentro del rack central.</p>
+          <ul class="pro-con-list">
+            <li><span class="icon-pro">✓</span><span><strong>Alimentación PoE centralizada:</strong> los APs reciben energía por el mismo cable de red; sin cargadores sueltos y con respaldo del UPS del rack.</span></li>
+            <li><span class="icon-pro">✓</span><span><strong>Muchos puertos libres (16 + 2 SFP):</strong> listo para sumar más oficinas, cámaras, teléfonos IP o PCs sin tocar nada.</span></li>
+            <li><span class="icon-pro">✓</span><span><strong>Máxima prolijidad y rendimiento:</strong> el tráfico entre Mostrador y Server no carga al MikroTik.</span></li>
+            <li><span class="icon-con">!</span><span><strong>Mayor inversión inicial:</strong> suma el costo del Switch Core PoE+ en el rack.</span></li>
+          </ul>
+        </div>
+
+        <!-- Option B -->
+        <div class="option-card">
+          <span class="option-ribbon" style="background:#059669;">Menor Inversión</span>
+          <h3>Opción B — Usando los 10 puertos del RB4011</h3>
+          <p class="option-sub">Evita comprar switch en el rack hoy, conectando cada sector directo al MikroTik.</p>
+          <ul class="pro-con-list">
+            <li><span class="icon-pro">✓</span><span><strong>Inversión inicial mínima:</strong> solo se compra el switch chico para Oficina y el AP para Oficina/Tito.</span></li>
+            <li><span class="icon-pro">✓</span><span><strong>Misma seguridad y velocidad:</strong> tiene exactamente las mismas VLANs, firewall, bloqueo a Tito y failover de Starlink.</span></li>
+            <li><span class="icon-pro">✓</span><span><strong>100% escalable a futuro:</strong> se puede pasar a Opción A más adelante sin perder nada.</span></li>
+            <li><span class="icon-con">!</span><span><strong>Menos puertos libres en el rack:</strong> queda solo 1 puerto libre en el MikroTik y el AP de atrás usa su propia fuente/inyector.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Scalability Callout -->
+      <div class="scale-banner">
+        <h3>🚀 ¿Si arrancamos por la Opción B, después podemos escalar sin perder plata?</h3>
+        <p style="font-size:0.93rem; color:#064e3b;">
+          <strong>Sí, al 100%.</strong> No se desperdicia ningún equipo ni hay que recablear paredes. Toda la configuración de redes, contraseñas y seguridad sigue intacta:
+        </p>
+        <div class="scale-steps">
+          <div class="scale-step">
+            <strong>1. Todo lo instalado se conserva</strong>
+            El switch de Oficina, el del Mostrador, los APs y todas las reglas del MikroTik quedan exactamente iguales.
+          </div>
+          <div class="scale-step">
+            <strong>2. Agregás el Switch Core en 30 min</strong>
+            Cuando necesiten crecer, se enchufa el Switch Core PoE+ al MikroTik y se pasan los cables cortos del rack al nuevo switch.
+          </div>
+          <div class="scale-step">
+            <strong>3. Controlador Omada a futuro</strong>
+            Más adelante pueden instalar el software gratuito de gestión en una PC en desuso para administrar todo desde una sola pantalla.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: SHOPPING LIST WITH MERCADOLIBRE LINKS -->
+    <section id="compras">
+      <div class="section-header">
+        <div class="section-eyebrow">Presupuesto y Proveedores</div>
+        <h2>Listado de Equipos a Comprar (con enlaces a MercadoLibre)</h2>
+        <p>
+          Los botones abren la búsqueda directa del modelo exacto en <strong>MercadoLibre Argentina</strong> para ver stock actualizado, cuotas y vendedores con Factura A. Los precios son estimativos de referencia.
+        </p>
+      </div>
+
+      <div class="tabs" id="shopTabs">
+        <button class="tab-btn active" data-tab="shop-b">Lista Opción B (Mínima Inversión)</button>
+        <button class="tab-btn" data-tab="shop-a">Lista Opción A (Con Switch Core PoE+)</button>
+      </div>
+
+      <!-- Shopping Option B -->
+      <div class="tab-panel active" id="shop-b">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Equipo</th>
+                <th>¿Para qué sirve?</th>
+                <th>Cant.</th>
+                <th>Ref. Estimada (ARS)</th>
+                <th>Comprar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>TP-Link Omada TL-SG2008P</strong><br><span style="font-size:0.82rem;color:#64748b;">Switch 8 puertos Gigabit (4 PoE+)</span></td>
+                <td>Va en <strong>Oficina</strong>. Conecta la PC, notebook y alimenta por cable al AP de oficinas.</td>
+                <td>1</td>
+                <td class="price-est">$160.000 – $215.000</td>
+                <td><a class="ml-btn" target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/tp-link-omada-tl-sg2008p">MercadoLibre ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>TP-Link Omada EAP650</strong><br><span style="font-size:0.82rem;color:#64748b;">Access Point Wi-Fi 6 AX3000 (alt: EAP610)</span></td>
+                <td>Cubre <strong>Oficina + Oficina de Tito</strong> emitiendo WiFi Interno y WiFi Guest totalmente aislados.</td>
+                <td>1</td>
+                <td class="price-est">$210.000 – $270.000</td>
+                <td><a class="ml-btn" target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/tp-link-omada-eap650">MercadoLibre ↗</a></td>
+              </tr>
+              <tr style="background:#f8fafc;">
+                <td><strong>TP-Link Omada EAP650</strong> <span class="badge badge-blue">Opcional</span><br><span style="font-size:0.82rem;color:#64748b;">Solo si reemplazamos el Archer BE550</span></td>
+                <td>Para el <strong>Frente</strong> si queremos emitir WiFi Interno + Guest + Posnets desde el mismo equipo.</td>
+                <td>0 ó 1</td>
+                <td class="price-est">$210.000 – $270.000</td>
+                <td><a class="ml-btn" target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/tp-link-omada-eap650">MercadoLibre ↗</a></td>
+              </tr>
+              <tr style="background:#f8fafc;">
+                <td><strong>UPS Lyonn 1500VA</strong> <span class="badge badge-violet">Recomendado</span><br><span style="font-size:0.82rem;color:#64748b;">Respaldo eléctrico ante cortes de luz</span></td>
+                <td>Protege MikroTik, Starlink, ISP local, Server y NVRs en el rack central.</td>
+                <td>1</td>
+                <td class="price-est">$330.000 – $430.000</td>
+                <td><a class="ml-btn" target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/ups-lyonn-1500va">MercadoLibre ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="total-bar">
+          <div><strong>Total Base Opción B (sin opcionales):</strong> 2 equipos esenciales (Switch Oficina + AP Oficinas)</div>
+          <div class="price-est" style="font-size:1.05rem; color:#047857;">~$370.000 – $485.000 ARS</div>
+        </div>
+      </div>
+
+      <!-- Shopping Option A -->
+      <div class="tab-panel" id="shop-a">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Equipo</th>
+                <th>¿Para qué sirve?</th>
+                <th>Cant.</th>
+                <th>Ref. Estimada (ARS)</th>
+                <th>Comprar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>TP-Link Omada TL-SG2218P</strong><br><span style="font-size:0.82rem;color:#64748b;">Switch Core 16 puertos PoE+ + 2 SFP (alt. 8p: TL-SG2210P)</span></td>
+                <td>Corazón del <strong>Rack Central</strong>. Conecta Server, NVRs, Mostrador, Oficina y alimenta APs por PoE+.</td>
+                <td>1</td>
+                <td class="price-est">$400.000 – $670.000</td>
+                <td><a class="ml-btn" target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/tp-link-omada-tl-sg2218p">MercadoLibre ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>TP-Link Omada TL-SG2008P</strong><br><span style="font-size:0.82rem;color:#64748b;">Switch 8 puertos Gigabit (4 PoE+)</span></td>
+                <td>Va en <strong>Oficina</strong> para PC, notebook y AP de oficinas.</td>
+                <td>1</td>
+                <td class="price-est">$160.000 – $215.000</td>
+                <td><a class="ml-btn" target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/tp-link-omada-tl-sg2008p">MercadoLibre ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>TP-Link Omada EAP650</strong><br><span style="font-size:0.82rem;color:#64748b;">Access Point Wi-Fi 6 AX3000</span></td>
+                <td><strong>1 unidad</strong> para Oficina + Oficina Tito (+1 opcional si reemplazamos el BE550 del frente).</td>
+                <td>1 ó 2</td>
+                <td class="price-est">$210.000 – $270.000 c/u</td>
+                <td><a class="ml-btn" target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/tp-link-omada-eap650">MercadoLibre ↗</a></td>
+              </tr>
+              <tr style="background:#f8fafc;">
+                <td><strong>Rack Mural 6U + UPS 1500VA</strong> <span class="badge badge-violet">Recomendado</span><br><span style="font-size:0.82rem;color:#64748b;">Orden físico y respaldo ante cortes</span></td>
+                <td>Unifica MikroTik, Switch Core, Server, módems y NVRs en un gabinete seguro y ventilado.</td>
+                <td>1</td>
+                <td class="price-est">$450.000 – $600.000</td>
+                <td><a class="ml-btn" target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/rack-mural-6u-19-pulgadas">Rack ML ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="total-bar">
+          <div><strong>Total Base Opción A (con 1 AP, sin Rack/UPS):</strong> Switch Core + Switch Oficina + AP Oficinas</div>
+          <div class="price-est" style="font-size:1.05rem; color:#1d4ed8;">~$770.000 – $1.155.000 ARS</div>
+        </div>
+        <p style="font-size:0.84rem; color:#64748b; margin-top:8px;">
+          * Alternativa más económica para el Rack Central: <a target="_blank" rel="noopener noreferrer" href="https://listado.mercadolibre.com.ar/tp-link-omada-tl-sg2210p" style="color:#2563eb;font-weight:600;">TP-Link TL-SG2210P (8 puertos PoE+ + 2 SFP)</a> (~$210.000 – $300.000 ARS).
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Propuesta técnica preparada para presentación interna • Arquitectura MikroTik RB4011iGS+RM + TP-Link Omada • Precios de MercadoLibre Argentina meramente orientativos.
+  </footer>
+
+  <script>
+    // ===== TAB SWITCHERS =====
+    function setupTabs(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const buttons = container.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.tab;
+          buttons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          // Find sibling panels referenced by buttons in this group
+          buttons.forEach(b => {
+            const p = document.getElementById(b.dataset.tab);
+            if (p) p.classList.toggle('active', b.dataset.tab === targetId);
+          });
+        });
+      });
+    }
+    setupTabs('diagramTabs');
+    setupTabs('shopTabs');
+
+    // ===== ANIMATED NETWORK SIMULATOR =====
+    const svgNS = "http://www.w3.org/2000/svg";
+    const packetsLayer = document.getElementById('packetsLayer');
+    const simExplain = document.getElementById('simExplain');
+    const failoverBtn = document.getElementById('failoverBtn');
+    const blockShield = document.getElementById('blockShield');
+    const blockedPath = document.getElementById('p-blocked');
+    const failoverBadge = document.getElementById('failoverBadge');
+    const wan1Path = document.getElementById('p-wan1');
+    const wan1Sub = document.getElementById('wan1-sub');
+    const wan2Sub = document.getElementById('wan2-sub');
+    const groupOptA = document.getElementById('group-opt-a');
+    const groupOptB = document.getElementById('group-opt-b');
+    const rackTitle = document.getElementById('rackTitle');
+
+    let archMode = 'A'; // 'A' (Switch Core PoE+) or 'B' (Direct RB4011)
+    let currentScenario = 'all';
+    let starlinkDown = false;
+
+    const explanations = {
+      all: () => archMode === 'A'
+        ? '<strong>Opción A — Todo funcionando:</strong> El tráfico interno (Mostrador ↔ Server) va directo por el <strong>Switch Core PoE+</strong> sin cargar al MikroTik, mientras que Internet, Firewall y QoS pasan por el RB4011.'
+        : '<strong>Opción B — Todo funcionando:</strong> Todos los sectores conectan directo a los 10 puertos del <strong>MikroTik RB4011</strong>, manteniendo el mismo balanceo 3:1 y aislamiento de VLANs con menor inversión inicial.',
+      mostrador: () => archMode === 'A'
+        ? '<strong>Opción A — Mostrador ↔ Server:</strong> Las 5 PCs y la impresora fiscal viajan a 1 Gbps directo por el <strong>Switch Core</strong> hacia el Server, sin consumir CPU del MikroTik.'
+        : '<strong>Opción B — Mostrador ↔ Server:</strong> Las 5 PCs (<code>ether3</code>) y el Server (<code>ether4</code>) comparten el mismo chip interno del RB4011 para máxima velocidad cableada.',
+      guest: () => '<strong>Aislamiento de Oficina de Tito / Invitados:</strong> El WiFi de Tito sale a Internet sin problemas (con velocidad controlada), pero al intentar tocar el Server o las cámaras el <strong>Firewall del MikroTik lo BLOQUEA</strong> automáticamente.',
+      cctv: () => '<strong>Cámaras de Seguridad (2 NVRs):</strong> Desde Mostrador, Atrás y Oficina se ven las cámaras en vivo (autorizado por el Firewall del MikroTik) y los NVRs salen a la app del celular. Las cámaras nunca pueden entrar al Server.',
+      pos: () => '<strong>Posnets con Prioridad Máxima:</strong> Los cobros con tarjeta y Mercado Pago tienen carril preferencial directo hacia Internet. Aunque Guest esté descargando archivos, los cobros no se demoran.'
+    };
+
+    // Option A routes (through Switch Core PoE+)
+    const ROUTES_A = {
+      most_to_server: [
+        { id: 'p-most-pcs', rev: true },
+        { id: 'p-a-most', rev: true },
+        { id: 'p-a-server', rev: false }
+      ],
+      server_to_most: [
+        { id: 'p-a-server', rev: true },
+        { id: 'p-a-most', rev: false },
+        { id: 'p-most-pcs', rev: false }
+      ],
+      atras_to_server: [
+        { id: 'p-atras-pcs', rev: true },
+        { id: 'p-a-atras', rev: true },
+        { id: 'p-a-server', rev: false }
+      ],
+      ofi_to_nvr: [
+        { id: 'p-ofi-pc', rev: true },
+        { id: 'p-a-ofi', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-a-trunk', rev: false },
+        { id: 'p-a-nvr', rev: false }
+      ],
+      most_to_nvr: [
+        { id: 'p-most-pcs', rev: true },
+        { id: 'p-a-most', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-a-trunk', rev: false },
+        { id: 'p-a-nvr', rev: false }
+      ],
+      nvr_to_wan1: [
+        { id: 'p-a-nvr', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-wan1', rev: true }
+      ],
+      nvr_to_wan2: [
+        { id: 'p-a-nvr', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-wan2', rev: true }
+      ],
+      tito_to_wan1: [
+        { id: 'p-tito-wifi', rev: true },
+        { id: 'p-ofi-ap', rev: true },
+        { id: 'p-a-ofi', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-wan1', rev: true }
+      ],
+      tito_to_wan2: [
+        { id: 'p-tito-wifi', rev: true },
+        { id: 'p-ofi-ap', rev: true },
+        { id: 'p-a-ofi', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-wan2', rev: true }
+      ],
+      tito_blocked: [
+        { id: 'p-tito-wifi', rev: true },
+        { id: 'p-ofi-ap', rev: true },
+        { id: 'p-a-ofi', rev: true },
+        { id: 'p-a-trunk', rev: true }
+      ],
+      pos_to_wan1: [
+        { id: 'p-most-pos', rev: true },
+        { id: 'p-a-most', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-wan1', rev: true }
+      ],
+      pos_to_wan2: [
+        { id: 'p-most-pos', rev: true },
+        { id: 'p-a-most', rev: true },
+        { id: 'p-a-trunk', rev: true },
+        { id: 'p-wan2', rev: true }
+      ]
+    };
+
+    // Option B routes (direct to RB4011 ports)
+    const ROUTES_B = {
+      most_to_server: [
+        { id: 'p-most-pcs', rev: true },
+        { id: 'p-b-most', rev: true },
+        { id: 'p-b-server', rev: false }
+      ],
+      server_to_most: [
+        { id: 'p-b-server', rev: true },
+        { id: 'p-b-most', rev: false },
+        { id: 'p-most-pcs', rev: false }
+      ],
+      atras_to_server: [
+        { id: 'p-atras-pcs', rev: true },
+        { id: 'p-b-atras', rev: true },
+        { id: 'p-b-server', rev: false }
+      ],
+      ofi_to_nvr: [
+        { id: 'p-ofi-pc', rev: true },
+        { id: 'p-b-ofi', rev: true },
+        { id: 'p-b-nvr', rev: false }
+      ],
+      most_to_nvr: [
+        { id: 'p-most-pcs', rev: true },
+        { id: 'p-b-most', rev: true },
+        { id: 'p-b-nvr', rev: false }
+      ],
+      nvr_to_wan1: [
+        { id: 'p-b-nvr', rev: true },
+        { id: 'p-wan1', rev: true }
+      ],
+      nvr_to_wan2: [
+        { id: 'p-b-nvr', rev: true },
+        { id: 'p-wan2', rev: true }
+      ],
+      tito_to_wan1: [
+        { id: 'p-tito-wifi', rev: true },
+        { id: 'p-ofi-ap', rev: true },
+        { id: 'p-b-ofi', rev: true },
+        { id: 'p-wan1', rev: true }
+      ],
+      tito_to_wan2: [
+        { id: 'p-tito-wifi', rev: true },
+        { id: 'p-ofi-ap', rev: true },
+        { id: 'p-b-ofi', rev: true },
+        { id: 'p-wan2', rev: true }
+      ],
+      tito_blocked: [
+        { id: 'p-tito-wifi', rev: true },
+        { id: 'p-ofi-ap', rev: true },
+        { id: 'p-b-ofi', rev: true }
+      ],
+      pos_to_wan1: [
+        { id: 'p-most-pos', rev: true },
+        { id: 'p-b-most', rev: true },
+        { id: 'p-wan1', rev: true }
+      ],
+      pos_to_wan2: [
+        { id: 'p-most-pos', rev: true },
+        { id: 'p-b-most', rev: true },
+        { id: 'p-wan2', rev: true }
+      ]
+    };
+
+    const activePackets = [];
+
+    function spawnPacket(routeKey, color, speed = 0.011, isBlocked = false) {
+      const routeMap = archMode === 'A' ? ROUTES_A : ROUTES_B;
+      const segs = routeMap[routeKey];
+      if (!segs) return;
+      const circle = document.createElementNS(svgNS, 'circle');
+      circle.setAttribute('r', isBlocked ? '6.5' : '5.5');
+      circle.setAttribute('fill', color);
+      circle.setAttribute('filter', 'url(#glow)');
+      packetsLayer.appendChild(circle);
+
+      activePackets.push({
+        el: circle,
+        segs,
+        segIndex: 0,
+        t: 0,
+        speed,
+        isBlocked
+      });
+    }
+
+    function clearPackets() {
+      while (activePackets.length) {
+        activePackets.pop().el.remove();
+      }
+    }
+
+    function updateVisualState() {
+      // Toggle Option A vs Option B SVG groups
+      groupOptA.style.display = archMode === 'A' ? '' : 'none';
+      groupOptB.style.display = archMode === 'B' ? '' : 'none';
+      rackTitle.textContent = archMode === 'A'
+        ? 'RACK CENTRAL — OPCIÓN A (MIKROTIK + SWITCH CORE POE+)'
+        : 'RACK CENTRAL — OPCIÓN B (DIRECTO A LOS 10 PUERTOS DEL MIKROTIK)';
+
+      // Starlink failover visuals
+      if (starlinkDown) {
+        wan1Path.setAttribute('stroke', '#ef4444');
+        wan1Path.setAttribute('stroke-dasharray', '6 6');
+        wan1Sub.textContent = 'SIN SEÑAL • CAÍDO';
+        wan1Sub.setAttribute('fill', '#fca5a5');
+        wan2Sub.textContent = '~100 Mbps • RESPALDO 100%';
+        wan2Sub.setAttribute('fill', '#34d399');
+        failoverBadge.setAttribute('opacity', '1');
+      } else {
+        wan1Path.setAttribute('stroke', '#38bdf8');
+        wan1Path.removeAttribute('stroke-dasharray');
+        wan1Sub.textContent = '~300 Mbps • ACTIVO';
+        wan1Sub.setAttribute('fill', '#38bdf8');
+        wan2Sub.textContent = '~100 Mbps • ACTIVO';
+        wan2Sub.setAttribute('fill', '#a5b4fc');
+        failoverBadge.setAttribute('opacity', '0');
+      }
+
+      // Guest block visuals
+      const showBlock = currentScenario === 'guest';
+      blockShield.setAttribute('opacity', showBlock ? '1' : '0');
+      blockedPath.setAttribute('opacity', (showBlock && archMode === 'B') ? '0.9' : '0');
+
+      simExplain.innerHTML = explanations[currentScenario]() +
+        (starlinkDown ? ' <span style="color:#34d399;font-weight:700;">[Starlink caído: todo el tráfico se redirigió automáticamente al Proveedor Local]</span>' : '');
+    }
+
+    // Spawn loop depending on scenario
+    let tick = 0;
+    setInterval(() => {
+      tick++;
+      const wanRoute = (base) => {
+        if (starlinkDown) return base + '2';
+        return (tick % 4 === 0) ? base + '2' : base + '1'; // 3:1 Starlink:Local ratio
+      };
+
+      if (currentScenario === 'all') {
+        if (tick % 2 === 0) spawnPacket('most_to_server', '#10b981', 0.015);
+        if (tick % 3 === 0) spawnPacket('atras_to_server', '#3b82f6', 0.013);
+        if (tick % 3 === 1) spawnPacket(wanRoute('tito_to_wan'), '#f59e0b', 0.012);
+        if (tick % 4 === 0) spawnPacket('ofi_to_nvr', '#a78bfa', 0.014);
+        if (tick % 3 === 2) spawnPacket(wanRoute('pos_to_wan'), '#06b6d4', 0.017);
+      } else if (currentScenario === 'mostrador') {
+        spawnPacket('most_to_server', '#10b981', 0.016);
+        if (tick % 2 === 0) spawnPacket('server_to_most', '#34d399', 0.016);
+        if (tick % 3 === 0) spawnPacket('atras_to_server', '#60a5fa', 0.014);
+      } else if (currentScenario === 'guest') {
+        spawnPacket(wanRoute('tito_to_wan'), '#f59e0b', 0.013);
+        if (tick % 2 === 0) spawnPacket('tito_blocked', '#ef4444', 0.014, true);
+      } else if (currentScenario === 'cctv') {
+        spawnPacket('ofi_to_nvr', '#a78bfa', 0.015);
+        if (tick % 2 === 0) spawnPacket('most_to_nvr', '#c084fc', 0.014);
+        if (tick % 3 === 0) spawnPacket(wanRoute('nvr_to_wan'), '#38bdf8', 0.013);
+      } else if (currentScenario === 'pos') {
+        spawnPacket(wanRoute('pos_to_wan'), '#06b6d4', 0.019);
+        if (tick % 3 === 0) spawnPacket(wanRoute('tito_to_wan'), '#f59e0b', 0.008); // slower guest
+      }
+    }, 650);
+
+    // Animation loop
+    function animate() {
+      for (let i = activePackets.length - 1; i >= 0; i--) {
+        const p = activePackets[i];
+        const seg = p.segs[p.segIndex];
+        const pathEl = document.getElementById(seg.id);
+        if (!pathEl) {
+          p.el.remove();
+          activePackets.splice(i, 1);
+          continue;
+        }
+        p.t += p.speed;
+        if (p.t >= 1) {
+          p.segIndex++;
+          p.t = 0;
+          if (p.segIndex >= p.segs.length) {
+            p.el.remove();
+            activePackets.splice(i, 1);
+            continue;
+          }
+        }
+        const curSeg = p.segs[p.segIndex];
+        const curPath = document.getElementById(curSeg.id);
+        const curLen = curPath.getTotalLength();
+        const dist = curSeg.rev ? curLen * (1 - p.t) : curLen * p.t;
+        const pt = curPath.getPointAtLength(dist);
+        p.el.setAttribute('cx', pt.x);
+        p.el.setAttribute('cy', pt.y);
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // Architecture selector buttons (Option A vs Option B)
+    document.querySelectorAll('#archButtons .arch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#archButtons .arch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        archMode = btn.dataset.arch;
+        clearPackets();
+        updateVisualState();
+      });
+    });
+
+    // Scenario buttons
+    document.querySelectorAll('#scenarioButtons .sim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#scenarioButtons .sim-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentScenario = btn.dataset.scenario;
+        clearPackets();
+        updateVisualState();
+      });
+    });
+
+    failoverBtn.addEventListener('click', () => {
+      starlinkDown = !starlinkDown;
+      failoverBtn.classList.toggle('fail-active', starlinkDown);
+      failoverBtn.textContent = starlinkDown ? '🔄 Restaurar Starlink' : '⚡ Simular corte de Starlink';
+      updateVisualState();
+    });
+
+    updateVisualState();
+  </script>
+</body>
+</html>
